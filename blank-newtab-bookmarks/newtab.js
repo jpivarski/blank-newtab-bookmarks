@@ -85,10 +85,18 @@ function makeLinkAnchor(node, settings, className) {
     img.src = faviconUrl(node.url);
     a.appendChild(img);
   }
-  const span = document.createElement("span");
-  span.className = "label";
-  span.textContent = node.title || node.url;
-  a.appendChild(span);
+  const title = (node.title || "").trim();
+  if (title || !settings.showFavicons) {
+    const span = document.createElement("span");
+    span.className = "label";
+    // Fall back to the URL only when there's no favicon to show instead.
+    span.textContent = title || node.url;
+    a.appendChild(span);
+  } else {
+    // Icon-only bookmark: give it a tooltip and an accessible name.
+    a.title = node.url;
+    a.setAttribute("aria-label", node.url);
+  }
   a.addEventListener("click", onAnchorActivate);
   a.addEventListener("auxclick", onAnchorActivate);
   return a;
